@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Plan Pracy</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f172a;
+      --surface:   #1e293b;
+      --border:    #334155;
+      --accent:    #38bdf8;
+      --accent2:   #818cf8;
+      --text:      #f1f5f9;
+      --muted:     #94a3b8;
+      --off:       #475569;
+      --today-bg:  #1e3a5f;
+      --today-acc: #38bdf8;
+      --green:     #34d399;
+      --week-bg:   #162032;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .app-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .employee-name {
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--text);
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .refresh-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: border-color 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-btn:active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .last-update {
+      font-size: 11px;
+      color: var(--off);
+      margin-top: 8px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── CONTENT ── */
+    main {
+      padding-bottom: 40px;
+    }
+
+    /* ── WEEK HEADER ── */
+    .week-label {
+      padding: 10px 20px 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      background: var(--week-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── SHIFT ROW ── */
+    .shift-row {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      height: 58px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      transition: background 0.15s;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .shift-row.today {
+      background: var(--today-bg);
+      border-left: 3px solid var(--today-acc);
+    }
+
+    .shift-row.off {
+      opacity: 0.55;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .col-date {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      width: 82px;
+      flex-shrink: 0;
+    }
+
+    .shift-row.today .col-date {
+      color: var(--today-acc);
+    }
+
+    .col-day {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .shift-row.today .col-day {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .col-hours {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .col-hours.off-text {
+      color: var(--off);
+      font-weight: 400;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── TODAY BADGE ── */
+    .today-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--today-acc);
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 4px;
+      padding: 2px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* ── STATUS ── */
+    .status {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .status.error { color: #f87171; }
+
+    .loader {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="app-title">Plan Pracy</div>
+      <div class="employee-name">Szulim</div>
+    </div>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadPlan()" aria-label="Odśwież">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="last-update" id="lastUpdate"></div>
+</header>
+
+<main id="content">
+  <div class="status">
+    <div class="loader"></div>
+    Pobieranie planu...
+  </div>
+</main>
+
+<script>
+  const GIST_ID   = "83ed1babbdf45543eabbb6026ead2ec9";
+  const GIST_FILE = "szulim_plan.json";
+  const JSON_URL  = `https://gist.githubusercontent.com/zbylcio/${GIST_ID}/raw/${GIST_FILE}`;
+
+  const DNI = ["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"];
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatDate(iso) {
+    const [y,m,d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  function getWeekLabel(isoDate) {
+    const d = new Date(isoDate);
+    const mon = new Date(d);
+    mon.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const sun = new Date(mon);
+    sun.setDate(mon.getDate() + 6);
+    const fmt = dt => `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')}`;
+    return `${fmt(mon)} – ${fmt(sun)}.${sun.getFullYear()}`;
+  }
+
+  function getWeekKey(isoDate) {
+    const d = new Date(isoDate);
+    const mon = new Date(d);
+    mon.setDate(d.getDate() - ((d.getDay()+6)%7));
+    return mon.toISOString().slice(0,10);
+  }
+
+  function render(shifts) {
+    const content = document.getElementById('content');
+    const today   = todayStr();
+
+    if (!shifts || shifts.length === 0) {
+      content.innerHTML = `<div class="status error"><div class="status-icon">⚠</div>Brak danych w planie.</div>`;
+      return;
+    }
+
+    let html = '';
+    let lastWeek = null;
+    let delay = 0;
+
+    shifts.forEach(s => {
+      const weekKey = getWeekKey(s.data);
+      if (weekKey !== lastWeek) {
+        lastWeek = weekKey;
+        html += `<div class="week-label">Tydzień ${getWeekLabel(s.data)}</div>`;
+      }
+
+      const isToday  = s.data === today;
+      const isOff    = s.wolne;
+      const rowClass = `shift-row${isToday ? ' today' : ''}${isOff ? ' off' : ''}`;
+      const hoursHtml = isOff
+        ? `<span class="col-hours off-text">WOLNE</span>`
+        : `<span class="col-hours">${s.od}&thinsp;–&thinsp;${s.do}</span>`;
+      const badge = isToday ? `<span class="today-badge">DZIŚ</span>` : '';
+
+      html += `<div class="${rowClass}" style="animation-delay:${delay}ms">
+        <div class="col-date">${formatDate(s.data)}</div>
+        <div class="col-day">${s.dzien}${badge}</div>
+        ${hoursHtml}
+      </div>`;
+      delay += 40;
+    });
+
+    content.innerHTML = html;
+  }
+
+  async function loadPlan() {
+    const btn     = document.getElementById('refreshBtn');
+    const content = document.getElementById('content');
+    const upd     = document.getElementById('lastUpdate');
+
+    btn.classList.add('spinning');
+    content.innerHTML = `<div class="status"><div class="loader"></div>Pobieranie planu...</div>`;
+
+    try {
+      const url = JSON_URL + '?t=' + Date.now();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      render(data);
+      const now = new Date();
+      upd.textContent = `odświeżono ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    } catch(e) {
+      content.innerHTML = `<div class="status error"><div class="status-icon">⚠</div>Błąd pobierania danych.<br><small>${e.message}</small></div>`;
+    } finally {
+      btn.classList.remove('spinning');
+    }
+  }
+
+  loadPlan();
+</script>
+</body>
+</html>
